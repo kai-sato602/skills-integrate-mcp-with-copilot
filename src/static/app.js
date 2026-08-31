@@ -3,6 +3,10 @@ document.addEventListener("DOMContentLoaded", () => {
   const activitySelect = document.getElementById("activity");
   const signupForm = document.getElementById("signup-form");
   const messageDiv = document.getElementById("message");
+  const studentsDirectory = document.getElementById("students-directory");
+  const searchStudents = document.getElementById("search-students");
+
+  let allStudents = [];
 
   // Function to fetch activities from API
   async function fetchActivities() {
@@ -65,6 +69,66 @@ document.addEventListener("DOMContentLoaded", () => {
         "<p>Failed to load activities. Please try again later.</p>";
       console.error("Error fetching activities:", error);
     }
+  }
+
+  // Function to fetch and display student directory
+  async function fetchStudents() {
+    try {
+      const response = await fetch("/students");
+      if (!response.ok) {
+        throw new Error("Failed to load students");
+      }
+
+      allStudents = await response.json();
+      displayStudents(allStudents);
+    } catch (error) {
+      studentsDirectory.innerHTML =
+        "<p>Failed to load student directory. Please try again later.</p>";
+      console.error("Error fetching students:", error);
+    }
+  }
+
+  function displayStudents(students) {
+    if (!students || students.length === 0) {
+      studentsDirectory.innerHTML = "<p>No students found.</p>";
+      return;
+    }
+
+    const html = students
+      .map(
+        (student) => `
+          <div style="background: white; padding: 15px; border-radius: 6px; border-left: 4px solid #667eea; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
+            <h4 style="margin: 0 0 8px 0; color: #333;">${student.name}</h4>
+            <p style="margin: 5px 0; font-size: 0.9em; color: #666;">
+              <strong>Email:</strong> ${student.email}
+            </p>
+            ${student.phone ? `<p style="margin: 5px 0; font-size: 0.9em; color: #666;"><strong>Phone:</strong> ${student.phone}</p>` : ""}
+            <p style="margin: 5px 0; font-size: 0.9em; color: #666;">
+              <strong>Activities:</strong> 
+              <span style="display: inline-block; background: #667eea; color: white; padding: 2px 8px; border-radius: 12px; font-weight: bold;">
+                ${student.activity_count}
+              </span>
+            </p>
+            <a href="profile.html?email=${encodeURIComponent(student.email)}" style="display: inline-block; margin-top: 10px; padding: 8px 12px; background: #667eea; color: white; text-decoration: none; border-radius: 4px; font-size: 0.9em; font-weight: bold; transition: background 0.3s;" onmouseover="this.style.background='#764ba2'" onmouseout="this.style.background='#667eea'">
+              View Profile
+            </a>
+          </div>
+        `
+      )
+      .join("");
+
+    studentsDirectory.innerHTML = html;
+  }
+
+  // Filter students based on search input
+  function filterStudents() {
+    const searchTerm = searchStudents.value.toLowerCase();
+    const filtered = allStudents.filter(
+      (student) =>
+        student.name.toLowerCase().includes(searchTerm) ||
+        student.email.toLowerCase().includes(searchTerm)
+    );
+    displayStudents(filtered);
   }
 
   // Handle unregister functionality
@@ -155,6 +219,12 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   });
 
+  // Add event listener for search
+  if (searchStudents) {
+    searchStudents.addEventListener("keyup", filterStudents);
+  }
+
   // Initialize app
   fetchActivities();
+  fetchStudents();
 });

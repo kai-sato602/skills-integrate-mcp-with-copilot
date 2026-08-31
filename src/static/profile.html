@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Student Profile - Mergington High School</title>
+    <link rel="stylesheet" href="styles.css" />
+    <style>
+      .profile-container {
+        max-width: 800px;
+        margin: 0 auto;
+        padding: 20px;
+      }
+
+      .profile-header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 30px;
+        border-radius: 8px;
+        margin-bottom: 30px;
+      }
+
+      .profile-header h2 {
+        margin: 0 0 10px 0;
+        font-size: 2em;
+      }
+
+      .profile-header p {
+        margin: 5px 0;
+      }
+
+      .profile-section {
+        background: #f9f9f9;
+        padding: 20px;
+        margin-bottom: 20px;
+        border-radius: 8px;
+        border-left: 4px solid #667eea;
+      }
+
+      .profile-section h3 {
+        margin-top: 0;
+        color: #333;
+      }
+
+      .contact-info {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 15px;
+        margin-bottom: 20px;
+      }
+
+      .contact-item {
+        padding: 10px;
+        background: white;
+        border-radius: 4px;
+        border: 1px solid #ddd;
+      }
+
+      .contact-item strong {
+        display: block;
+        color: #667eea;
+        margin-bottom: 5px;
+      }
+
+      .social-links {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+
+      .social-link {
+        display: inline-block;
+        padding: 8px 12px;
+        background: #667eea;
+        color: white;
+        text-decoration: none;
+        border-radius: 4px;
+        font-size: 0.9em;
+        transition: background 0.3s;
+      }
+
+      .social-link:hover {
+        background: #764ba2;
+      }
+
+      .activities-list {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+      }
+
+      .activities-list li {
+        padding: 12px;
+        background: white;
+        margin-bottom: 10px;
+        border-radius: 4px;
+        border-left: 3px solid #667eea;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+
+      .activity-badge {
+        background: #667eea;
+        color: white;
+        padding: 4px 8px;
+        border-radius: 12px;
+        font-size: 0.8em;
+      }
+
+      .back-link {
+        display: inline-block;
+        margin-bottom: 20px;
+        color: #667eea;
+        text-decoration: none;
+        font-weight: bold;
+      }
+
+      .back-link:hover {
+        text-decoration: underline;
+      }
+
+      .no-activities {
+        font-style: italic;
+        color: #999;
+        padding: 20px;
+        text-align: center;
+      }
+
+      .error-message {
+        background: #ffebee;
+        color: #c62828;
+        padding: 15px;
+        border-radius: 4px;
+        margin-bottom: 20px;
+        border-left: 4px solid #c62828;
+      }
+
+      .stats-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 15px;
+        margin-top: 20px;
+      }
+
+      .stat-card {
+        background: white;
+        padding: 20px;
+        border-radius: 4px;
+        text-align: center;
+        border-top: 3px solid #667eea;
+      }
+
+      .stat-number {
+        font-size: 2.5em;
+        color: #667eea;
+        font-weight: bold;
+      }
+
+      .stat-label {
+        color: #666;
+        margin-top: 5px;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>Mergington High School</h1>
+      <h2>Student Profiles</h2>
+    </header>
+
+    <main>
+      <div class="profile-container">
+        <a href="index.html" class="back-link">← Back to Activities</a>
+
+        <div id="error-message"></div>
+
+        <div id="profile-content" style="display: none;">
+          <!-- Profile header will be inserted here -->
+        </div>
+
+        <div id="loading" style="text-align: center; padding: 40px;">
+          <p>Loading profile...</p>
+        </div>
+      </div>
+    </main>
+
+    <footer>
+      <p>&copy; 2026 Mergington High School</p>
+    </footer>
+
+    <script>
+      async function loadProfile() {
+        const params = new URLSearchParams(window.location.search);
+        const email = params.get("email");
+
+        if (!email) {
+          document.getElementById("error-message").innerHTML =
+            '<div class="error-message">Error: No student email provided</div>';
+          document.getElementById("loading").style.display = "none";
+          return;
+        }
+
+        try {
+          const response = await fetch(`/students/${encodeURIComponent(email)}/profile`);
+
+          if (!response.ok) {
+            throw new Error("Student not found");
+          }
+
+          const profile = await response.json();
+
+          const profileHTML = `
+            <div class="profile-header">
+              <h2>${profile.name}</h2>
+              <p><strong>Email:</strong> ${profile.email}</p>
+              <p><strong>Activities:</strong> ${profile.activity_count} enrolled</p>
+            </div>
+
+            <div class="profile-section">
+              <h3>📞 Contact Information</h3>
+              <div class="contact-info">
+                ${profile.phone ? `<div class="contact-item"><strong>Phone</strong>${profile.phone}</div>` : ""}
+                <div class="contact-item"><strong>Email</strong>${profile.email}</div>
+              </div>
+              
+              ${
+                profile.twitter ||
+                profile.instagram ||
+                profile.linkedin
+                  ? `
+                <h3 style="margin-top: 20px;">🔗 Social Links</h3>
+                <div class="social-links">
+                  ${profile.twitter ? `<a href="https://twitter.com/${profile.twitter.replace("@", "")}" class="social-link" target="_blank">Twitter ${profile.twitter}</a>` : ""}
+                  ${profile.instagram ? `<a href="https://instagram.com/${profile.instagram}" class="social-link" target="_blank">Instagram @${profile.instagram}</a>` : ""}
+                  ${profile.linkedin ? `<a href="https://linkedin.com/in/${profile.linkedin}" class="social-link" target="_blank">LinkedIn</a>` : ""}
+                </div>
+              `
+                  : ""
+              }
+            </div>
+
+            <div class="profile-section">
+              <h3>📊 Participation Statistics</h3>
+              <div class="stats-grid">
+                <div class="stat-card">
+                  <div class="stat-number">${profile.activity_count}</div>
+                  <div class="stat-label">Activities</div>
+                </div>
+                <div class="stat-card">
+                  <div class="stat-number">${Math.round((profile.activity_count / 9) * 100)}%</div>
+                  <div class="stat-label">School Engagement</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="profile-section">
+              <h3>🏫 Activity Participation History</h3>
+              ${
+                profile.activities && profile.activities.length > 0
+                  ? `
+                <ul class="activities-list">
+                  ${profile.activities
+                    .map(
+                      (activity) =>
+                        `<li>
+                      <span>${activity}</span>
+                      <span class="activity-badge">Enrolled</span>
+                    </li>`
+                    )
+                    .join("")}
+                </ul>
+              `
+                  : '<div class="no-activities">No activities enrolled yet</div>'
+              }
+            </div>
+          `;
+
+          document.getElementById("profile-content").innerHTML = profileHTML;
+          document.getElementById("profile-content").style.display = "block";
+          document.getElementById("loading").style.display = "none";
+        } catch (error) {
+          document.getElementById("error-message").innerHTML =
+            '<div class="error-message">Error: Unable to load student profile</div>';
+          document.getElementById("loading").style.display = "none";
+          console.error("Error loading profile:", error);
+        }
+      }
+
+      // Load profile when page loads
+      document.addEventListener("DOMContentLoaded", loadProfile);
+    </script>
+  </body>
+</html>
